@@ -1,6 +1,7 @@
-build/
-build-*/
-.cache/
-compile_commands.json
-imgui.ini
+/build/
+/nobcpp
+/nobcpp.exe
+/compile_commands.json
+/.cache/
+/imgui.ini
 *.ppm

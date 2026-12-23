@@ -9,37 +9,34 @@ A bitboard chess engine with a small, documented C++23 API and two frontends:
 | `chess_ui`       | Dear ImGui (docking) frontend on SDL3 + Vulkan, native Wayland        |
 | `chess_tests`    | doctest unit tests incl. a perft suite                                |
 
-All dependencies (SDL3, Dear ImGui docking branch, stb, doctest) are pulled with
-CMake `FetchContent`; only a Vulkan loader/headers and a C++23 compiler are needed
-on the system.
+All dependencies (SDL3, Dear ImGui docking branch, stb, doctest) are downloaded and built
+automatically; only a Vulkan loader/headers, CMake (for SDL3), git and a C++23 compiler are
+needed on the system.
 
 ## Building
 
-```bash
-cmake --preset release          # or: debug, release-native, asan, core-only
-cmake --build --preset release
-ctest --preset release          # unit tests + full perft suite
-```
-
-Without presets:
+The build system is [nobcpp](https://github.com/FelixKimmerle/nobcpp), a single header in this repository.
 
 ```bash
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build
+c++ -std=c++20 -o nobcpp nobcpp.cpp   # once, it rebuilds itself afterwards
+./nobcpp release                      # everything, into build/release
+./nobcpp release run chess_tests      # unit tests + full perft suite
 ```
 
-Options:
+Without `release` you get a debug build (Vulkan validation on) in `build/debug`, `./nobcpp asan`
+builds with address and UB sanitizers.
 
-| option                 | default | effect |
-|------------------------|---------|--------|
-| `CHESS_BUILD_TERMINAL` | ON      | build `chess_terminal` |
-| `CHESS_BUILD_UI`       | ON      | build `chess_ui` (fetches SDL3 + ImGui, needs Vulkan) |
-| `CHESS_BUILD_TESTS`    | ON      | build `chess_tests` |
-| `CHESS_NATIVE`         | OFF     | `-march=native` |
-| `CHESS_USE_PEXT`       | OFF     | BMI2 `pext` slider lookups instead of magic multiplication. Only enable on Intel (Haswell+) or AMD Zen 3+; on Zen 1/2 `pext` is microcoded and ~2.5x *slower* (measured on the 3950X). |
+Options (`./nobcpp help` lists them too):
 
-The deep perft suite (~750M nodes, multithreaded; 0.3 s on a 16 core machine) has the
-`slow` label, `ctest --preset release -LE slow` skips it.
+| option       | effect |
+|--------------|--------|
+| `--no-ui`    | don't build `chess_ui` (it fetches SDL3 + ImGui and needs Vulkan) |
+| `--no-tests` | don't build `chess_tests` (it fetches doctest) |
+| `--native`   | `-march=native`, built into `build/release-native` |
+| `--pext`     | BMI2 `pext` slider lookups instead of magic multiplication, built into `build/release-pext`. Only enable on Intel (Haswell+) or AMD Zen 3+; on Zen 1/2 `pext` is microcoded and ~2.5x *slower* (measured on the 3950X). |
+
+The deep perft suite (~750M nodes, multithreaded) takes 0.3 s on a 16 core machine,
+`./nobcpp release run chess_tests -- "-tce=*deep*"` skips it.
 
 ## Running
 

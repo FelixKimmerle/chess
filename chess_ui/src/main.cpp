@@ -18,7 +18,7 @@
 namespace
 {
 
-// Assets are copied next to the executable by CMake; fall back to the source
+// Assets are copied next to the executable by nobcpp.cpp; fall back to the source
 // tree so running from an IDE build directory works too.
 std::filesystem::path find_assets()
 {

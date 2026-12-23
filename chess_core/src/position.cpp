@@ -1,5 +1,6 @@
 #include "chess/position.hpp"
 
+#include <algorithm>
 #include <charconv>
 #include <format>
 #include <sstream>

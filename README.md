@@ -107,29 +107,18 @@ Layers, from low to high level:
 * `game.hpp` – `Game`: validated moves, history with SAN, undo/redo, game status, PGN.
 * `eval.hpp`, `search.hpp` – evaluation and the `Searcher`.
 
-## Design notes / what changed compared to the old attempts
+## Design notes
 
-The bitboard design of `chess_old/ChessCpp` / `chesspp` is kept, but the core was rewritten:
-
-* **Perft mismatch**: the old generator had no castling, no en passant, and no legality checks
-  (pins, check evasion; the king could also step back along a slider's ray because the
-  attack mask still treated the king as a blocker). The new generator is fully legal:
-  check masks, pin rays, x-ray king safety and an explicit en-passant discovered-check test.
+* **Move generation** is fully legal: check masks, pin rays, x-ray king safety (the king doesn't
+  block sliders attacking the squares behind it) and an explicit en-passant discovered-check test.
   It matches all CPW positions and a set of edge-case positions (cross-checked with python-chess).
-* **Performance**: the old code stored moves in a `std::unordered_set` that was copied by
-  `get_possible_plies()`, recomputed every move and the full enemy attack map inside
-  `execute_ply`, and copied the whole `State` (including the hash set) per perft node.
-  Now: 16 bit moves, fixed size stack `MoveList`, incremental make/unmake with a small
-  state stack, magic bitboards instead of rotated bitboards, bulk counting at the leaves.
-
-  | startpos perft(5)/(6), single thread, 3950X | old `chesspp` | new |
-  |---|---|---|
-  | correctness | 4,894,093 (wrong, should be 4,865,609) | exact |
-  | speed | ~5.6 M nodes/s | ~300 M nodes/s (perft 6 in 0.4 s; ~3.5 G nodes/s on 32 threads) |
-
+* **Data structures**: 16 bit moves, fixed size stack `MoveList`, incremental make/unmake with a
+  small state stack, magic bitboards, bulk counting at the leaves of perft.
+* **Performance**: perft from the start position runs at ~300 M nodes/s on a single thread
+  (perft 6 in 0.4 s) and ~3.5 G nodes/s on 32 threads (measured on a 3950X).
 * The search is a straightforward PVS alpha-beta (TT, null move, LMR, killers/history,
   quiescence, check extension) with a simple material + piece-square-table evaluation
-  (Tomasz Michniewski's *Simplified Evaluation Function*) – a solid base, not a strong engine yet.
+  (Tomasz Michniewski's *Simplified Evaluation Function*) – a solid base, not a strong engine.
 
 ## Known issues
 
@@ -140,7 +129,7 @@ The bitboard design of `chess_old/ChessCpp` / `chesspp` is kept, but the core wa
 
 ## Credits
 
-* Piece images: taken over from the old project (`chess_old/ChessCpp/res`) – they appear to be
-  JohnPablok's improved Cburnett set (CC-BY-SA 3.0); please verify the license.
+* Piece images: they appear to be JohnPablok's improved Cburnett set (CC-BY-SA 3.0);
+  please verify the license.
 * Magic number search seeds from Stockfish (GPLv3 project, the seeds are just numbers).
 * Evaluation tables: Tomasz Michniewski, *Simplified Evaluation Function* (chessprogramming.org).

@@ -178,8 +178,8 @@ SelfTest::SelfTest() : impl_(std::make_unique<Impl>())
     t.frames(2);
     t.expect([](const App& a) { return Impl::last_san_is(a, "b8=Q+"); }, "promotion to queen via popup");
 
-    // The board must not move or resize while playing against the engine
-    // (it used to jump whenever the eval bar appeared / disappeared).
+    // The board must not move or resize while playing against the engine,
+    // even when the eval bar appears / disappears.
     t.add([](App& app) {
         app.set_engine_plays(Black, true);
         return app.load_fen(std::string(StartFen));

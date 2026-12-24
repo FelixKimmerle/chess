@@ -1,4 +1,4 @@
-# Matches the style of the earlier chess projects (Allman braces, 4 spaces).
+# Allman braces, 4 spaces.
 BasedOnStyle: LLVM
 IndentWidth: 4
 ColumnLimit: 120
